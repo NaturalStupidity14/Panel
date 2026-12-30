@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Personal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d9ff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .dashboard-header p {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header .icon {
+            font-size: 1.5rem;
+        }
+
+        .panel-header h2 {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .panel-header .badge {
+            margin-left: auto;
+            background: rgba(0, 217, 255, 0.2);
+            color: #00d9ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+
+        .panel-content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        /* Panel Clima */
+        .weather-panel .panel-content {
+            padding: 0;
+        }
+
+        .weather-current {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(168, 85, 247, 0.1));
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .weather-current .temp {
+            font-size: 4rem;
+            font-weight: 700;
+        }
+
+        .weather-current .weather-icon {
+            font-size: 4rem;
+        }
+
+        .weather-current .details {
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .weather-current .details p {
+            color: #aaa;
+            font-size: 1.1rem;
+            margin: 2px 0;
+        }
+
+        .weather-current .details .location {
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .weather-hourly {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 20px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .weather-hourly::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .weather-hourly::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .weather-hourly::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        .hour-card {
+            flex-shrink: 0;
+            text-align: center;
+            padding: 15px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            min-width: 70px;
+            transition: background 0.3s;
+        }
+
+        .hour-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hour-card.now {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.3), rgba(168, 85, 247, 0.3));
+            border: 1px solid rgba(0, 217, 255, 0.5);
+        }
+
+        .hour-card .time {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 8px;
+        }
+
+        .hour-card .icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .hour-card .temp {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .hour-card .rain {
+            font-size: 0.7rem;
+            color: #00d9ff;
+            margin-top: 5px;
+        }
+
+        .weather-clock {
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .weather-clock .clock-time {
+            font-size: 6.75rem;
+            font-weight: 700;
+            font-family: 'Rajdhani', 'Chakra Petch', sans-serif;
+            color: #00d9ff;
+            letter-spacing: 4px;
+        }
+
+        .weather-clock .clock-label {
+            color: #888;
+            font-size: 1.7rem;
+            margin-top: 5px;
+        }
+
+        /* Panel WuWa Leaks */
+        .twitter-panel .panel-content {
+            padding: 0;
+            height: 550px;
+            overflow: hidden;
+        }
+
+        .wuwa-content {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wuwa-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .wuwa-tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .wuwa-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+        }
+
+        .wuwa-tab.active {
+            background: rgba(0, 217, 255, 0.1);
+            color: #00d9ff;
+            border-bottom: 2px solid #00d9ff;
+        }
+
+        .wuwa-tab-content {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .wuwa-tab-content.active {
+            display: block;
+        }
+
+        .wuwa-tab-content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .youtube-fallback {
+            display: none;
+            padding: 20px;
+            text-align: center;
+            color: #888;
+        }
+
+        .youtube-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 30px;
+            gap: 20px;
+        }
+
+        .youtube-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            color: #fff;
+        }
+
+        .yt-icon {
+            font-size: 1.5rem;
+        }
+
+        .youtube-links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .yt-link {
+            display: block;
+            padding: 15px;
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            text-align: center;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .yt-link:hover {
+            background: rgba(255, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .yt-btn {
+            background: linear-gradient(135deg, #ff0000, #cc0000) !important;
+        }
+
+        .wuwa-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 20px;
+            height: 100%;
+            align-content: start;
+        }
+
+        .link-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .link-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-3px);
+            border-color: rgba(0, 217, 255, 0.3);
+        }
+
+        .link-icon {
+            font-size: 2rem;
+        }
+
+        .link-title {
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .link-desc {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        /* Telegram fallback */
+        .telegram-fallback {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .fallback-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .telegram-fallback h3 {
+            color: #0088cc;
+            margin-bottom: 10px;
+        }
+
+        .telegram-fallback p {
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .telegram-btn {
+            background: linear-gradient(135deg, #0088cc, #006699) !important;
+            margin: 15px 0 !important;
+        }
+
+        .telegram-preview {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 136, 204, 0.1);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 300px;
+            text-align: left;
+        }
+
+        .preview-title {
+            color: #0088cc;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .preview-list {
+            list-style: none;
+            color: #aaa;
+            font-size: 0.85rem;
+        }
+
+        .preview-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .preview-list li:last-child {
+            border-bottom: none;
+        }
+
+        /* Panel Twitch */
+        .twitch-panel .panel-content {
+            padding: 0;
+            height: 500px;
+        }
+
+        .twitch-container {
+            display: flex;
+            height: 100%;
+            gap: 0;
+        }
+
+        .twitch-container iframe:first-child {
+            flex: 2;
+            border: none;
+            min-height: 300px;
+        }
+
+        .twitch-chat {
+            flex: 1;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .twitch-chat iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        @media (max-width: 900px) {
+            .twitch-container {
+                flex-direction: column;
+            }
+            
+            .twitch-chat {
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+                height: 200px;
+            }
+        }
+
+        /* Loading state */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 200px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #00d9ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .weather-current {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .weather-current .details {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="dashboard-header">
+        <h1>📊 Mi Dashboard</h1>
+        <p id="current-date"></p>
+    </header>
+
+    <div class="dashboard-grid">
+        <!-- Panel del Clima -->
+        <div class="panel weather-panel">
+            <div class="panel-header">
+                <span class="icon">🌤️</span>
+                <h2>Clima en Sitges, Barcelona</h2>
+                <span class="badge">En vivo</span>
+            </div>
+            <div class="panel-content" id="weather-content">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel de WuWa Leaks -->
+        <div class="panel twitter-panel">
+            <div class="panel-header">
+                <span class="icon">🌊</span>
+                <h2>WuWa Leaks & News</h2>
+                <span class="badge">En vivo</span>
+            </div>
+            <div class="panel-content">
+                <div class="wuwa-content">
+                    <!-- Tabs para diferentes fuentes -->
+                    <div class="wuwa-tabs">
+                        <button class="wuwa-tab active" onclick="switchTab('links')">🔗 Enlaces</button>
+                        <button class="wuwa-tab" onclick="switchTab('youtube')">🎬 YouTube</button>
+                    </div>
+                    
+                    <!-- Contenido Enlaces -->
+                    <div class="wuwa-tab-content active" id="tab-links">
+                        <div class="links-grid">
+                            <a href="https://x.com/LegionGachaYT" target="_blank" class="link-card">
+                                <span class="link-icon">𝕏</span>
+                                <span class="link-title">LegionGachaYT</span>
+                                <span class="link-desc">Twitter/X</span>
+                            </a>
+                            <a href="https://x.com/search?q=Wuwa%20leaks&f=live" target="_blank" class="link-card">
+                                <span class="link-icon">𝕏</span>
+                                <span class="link-title">WuWa Leaks en X</span>
+                                <span class="link-desc">Búsqueda en Twitter/X</span>
+                            </a>
+                            <a href="https://www.reddit.com/r/WutheringWavesLeaks/" target="_blank" class="link-card">
+                                <span class="link-icon">🔴</span>
+                                <span class="link-title">r/WutheringWavesLeaks</span>
+                                <span class="link-desc">Reddit - Leaks diarios</span>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Contenido YouTube -->
+                    <div class="wuwa-tab-content" id="tab-youtube">
+                        <div class="youtube-content">
+                            <div class="youtube-header">
+                                <span class="yt-icon">▶️</span>
+                                <span>Videos de WuWa Leaks</span>
+                            </div>
+                            <div class="youtube-links">
+                                <a href="https://www.youtube.com/results?search_query=wuthering+waves+leaks+4.0" target="_blank" class="yt-link">
+                                    🎬 WuWa 4.0 Leaks
+                                </a>
+                                <a href="https://www.youtube.com/results?search_query=wuthering+waves+amethyst+leaks" target="_blank" class="yt-link">
+                                    💎 Amethyst Leaks
+                                </a>
+                                <a href="https://www.youtube.com/results?search_query=wuthering+waves+cairn+leaks" target="_blank" class="yt-link">
+                                    ⚔️ Cairn Leaks
+                                </a>
+                                <a href="https://www.youtube.com/results?search_query=wuthering+waves+beta" target="_blank" class="yt-link">
+                                    🧪 Beta Info
+                                </a>
+                            </div>
+                            <a href="https://www.youtube.com/results?search_query=wuthering+waves+leaks" target="_blank" class="wuwa-btn yt-btn">
+                                ▶️ Ver todos en YouTube
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Twitch -->
+        <div class="panel twitch-panel">
+            <div class="panel-header">
+                <span class="icon">🎮</span>
+                <h2>Stream en vivo - Knekro</h2>
+                <span class="badge">Twitch</span>
+            </div>
+            <div class="panel-content">
+                <div class="twitch-container">
+                    <iframe 
+                        src="https://player.twitch.tv/?channel=knekro&parent=naturalstupidity14.github.io" 
+                        title="Stream de Knekro"
+                        allowfullscreen>
+                    </iframe>
+                    <div class="twitch-chat">
+                        <iframe 
+                            src="https://www.twitch.tv/embed/knekro/chat?parent=naturalstupidity14.github.io" 
+                            title="Chat de Knekro">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mostrar fecha actual
+        function updateDate() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('current-date').textContent = 
+                now.toLocaleDateString('es-ES', options);
+        }
+        updateDate();
+
+        // Reloj digital
+        function updateClock() {
+            const now = new Date();
+            const hh = now.getHours().toString().padStart(2, '0');
+            const mm = now.getMinutes().toString().padStart(2, '0');
+            const ss = now.getSeconds().toString().padStart(2, '0');
+            const clockEl = document.getElementById('clock-time');
+            if (clockEl) {
+                clockEl.textContent = `${hh}:${mm}:${ss}`;
+            }
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Función para cambiar tabs
+        function switchTab(tabName) {
+            // Ocultar todos los contenidos
+            document.querySelectorAll('.wuwa-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Desactivar todas las tabs
+            document.querySelectorAll('.wuwa-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activar la tab seleccionada
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Mapeo de códigos de clima a SVG icons
+        const weatherCodes = {
+            0: { desc: 'Despejado', svg: 'sun' },
+            1: { desc: 'Mayormente despejado', svg: 'sun-cloud' },
+            2: { desc: 'Parcialmente nublado', svg: 'cloud-sun' },
+            3: { desc: 'Nublado', svg: 'cloud' },
+            45: { desc: 'Niebla', svg: 'fog' },
+            48: { desc: 'Niebla con escarcha', svg: 'fog' },
+            51: { desc: 'Llovizna ligera', svg: 'drizzle' },
+            53: { desc: 'Llovizna moderada', svg: 'drizzle' },
+            55: { desc: 'Llovizna intensa', svg: 'rain' },
+            61: { desc: 'Lluvia ligera', svg: 'rain' },
+            63: { desc: 'Lluvia moderada', svg: 'rain' },
+            65: { desc: 'Lluvia intensa', svg: 'rain-heavy' },
+            71: { desc: 'Nevada ligera', svg: 'snow' },
+            73: { desc: 'Nevada moderada', svg: 'snow' },
+            75: { desc: 'Nevada intensa', svg: 'snow-heavy' },
+            80: { desc: 'Chubascos ligeros', svg: 'rain' },
+            81: { desc: 'Chubascos moderados', svg: 'rain' },
+            82: { desc: 'Chubascos violentos', svg: 'rain-heavy' },
+            95: { desc: 'Tormenta', svg: 'storm' },
+            96: { desc: 'Tormenta con granizo', svg: 'storm' },
+            99: { desc: 'Tormenta con granizo fuerte', svg: 'storm' }
+        };
+
+        // Función para generar SVG de clima
+        function getWeatherSVG(type, size = 64) {
+            const svgs = {
+                'sun': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="32" cy="32" r="12" fill="#FFD93D"/>
+                    <g stroke="#FFD93D" stroke-width="3" stroke-linecap="round">
+                        <line x1="32" y1="8" x2="32" y2="14"/>
+                        <line x1="32" y1="50" x2="32" y2="56"/>
+                        <line x1="8" y1="32" x2="14" y2="32"/>
+                        <line x1="50" y1="32" x2="56" y2="32"/>
+                        <line x1="15" y1="15" x2="19" y2="19"/>
+                        <line x1="45" y1="45" x2="49" y2="49"/>
+                        <line x1="15" y1="49" x2="19" y2="45"/>
+                        <line x1="45" y1="19" x2="49" y2="15"/>
+                    </g>
+                </svg>`,
+                'sun-cloud': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="10" fill="#FFD93D"/>
+                    <g stroke="#FFD93D" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="24" y1="8" x2="24" y2="12"/>
+                        <line x1="8" y1="24" x2="12" y2="24"/>
+                        <line x1="12.7" y1="12.7" x2="15.5" y2="15.5"/>
+                        <line x1="35.3" y1="15.5" x2="38.1" y2="12.7"/>
+                    </g>
+                    <path d="M20 44c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C22.8 24.5 26.1 22 30 22c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C43.2 33.5 45 36.1 45 39c0 4.4-3.6 8-8 8H20z" fill="#E8EDF2" stroke="#B8C5D3" stroke-width="1.5"/>
+                </svg>`,
+                'cloud-sun': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="40" cy="22" r="9" fill="#FFD93D"/>
+                    <g stroke="#FFD93D" stroke-width="2" stroke-linecap="round">
+                        <line x1="40" y1="8" x2="40" y2="11"/>
+                        <line x1="54" y1="22" x2="51" y2="22"/>
+                        <line x1="50" y1="12" x2="48" y2="14"/>
+                    </g>
+                    <path d="M16 48c-5.5 0-10-4.5-10-10s4.5-10 10-10c0.7 0 1.4 0.1 2 0.2C20 24 24.5 20 30 20c7.2 0 13 5.8 13 13 0 0.5 0 1-0.1 1.5C47 35.5 50 39.4 50 44c0 5.5-4.5 10-10 10H16z" fill="#E8EDF2" stroke="#B8C5D3" stroke-width="1.5"/>
+                </svg>`,
+                'cloud': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 48c-5.5 0-10-4.5-10-10s4.5-10 10-10c0.7 0 1.4 0.1 2 0.2C20 24 24.5 20 30 20c7.2 0 13 5.8 13 13 0 0.5 0 1-0.1 1.5C47 35.5 50 39.4 50 44c0 5.5-4.5 10-10 10H16z" fill="#D1D9E0" stroke="#A0ADB8" stroke-width="1.5"/>
+                </svg>`,
+                'fog': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#C8D0D8" stroke="#9AA5B0" stroke-width="1.5"/>
+                    <g stroke="#8899AA" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="12" y1="44" x2="52" y2="44"/>
+                        <line x1="16" y1="50" x2="48" y2="50"/>
+                        <line x1="20" y1="56" x2="44" y2="56"/>
+                    </g>
+                </svg>`,
+                'drizzle': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#B8C5D3" stroke="#8899AA" stroke-width="1.5"/>
+                    <g stroke="#5B9BD5" stroke-width="2" stroke-linecap="round">
+                        <line x1="20" y1="44" x2="18" y2="50"/>
+                        <line x1="28" y1="44" x2="26" y2="50"/>
+                        <line x1="36" y1="44" x2="34" y2="50"/>
+                    </g>
+                </svg>`,
+                'rain': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#8899AA" stroke="#667788" stroke-width="1.5"/>
+                    <g stroke="#5B9BD5" stroke-width="2.5" stroke-linecap="round">
+                        <line x1="18" y1="42" x2="15" y2="52"/>
+                        <line x1="26" y1="42" x2="23" y2="52"/>
+                        <line x1="34" y1="42" x2="31" y2="52"/>
+                    </g>
+                </svg>`,
+                'rain-heavy': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#667788" stroke="#445566" stroke-width="1.5"/>
+                    <g stroke="#4A90D9" stroke-width="3" stroke-linecap="round">
+                        <line x1="16" y1="42" x2="12" y2="56"/>
+                        <line x1="24" y1="42" x2="20" y2="56"/>
+                        <line x1="32" y1="42" x2="28" y2="56"/>
+                        <line x1="40" y1="42" x2="36" y2="56"/>
+                    </g>
+                </svg>`,
+                'snow': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#B8C5D3" stroke="#8899AA" stroke-width="1.5"/>
+                    <g fill="#E8F4FC">
+                        <circle cx="20" cy="46" r="3"/>
+                        <circle cx="30" cy="50" r="2.5"/>
+                        <circle cx="38" cy="44" r="2"/>
+                    </g>
+                </svg>`,
+                'snow-heavy': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 36c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 16.5 22.1 14 26 14c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 25.5 41 28.1 41 31c0 4.4-3.6 8-8 8H16z" fill="#8899AA" stroke="#667788" stroke-width="1.5"/>
+                    <g fill="#FFFFFF">
+                        <circle cx="16" cy="44" r="3"/>
+                        <circle cx="24" cy="50" r="3.5"/>
+                        <circle cx="32" cy="46" r="3"/>
+                        <circle cx="40" cy="52" r="2.5"/>
+                        <circle cx="20" cy="56" r="2"/>
+                        <circle cx="36" cy="58" r="2"/>
+                    </g>
+                </svg>`,
+                'storm': `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M16 32c-4.4 0-8-3.6-8-8s3.6-8 8-8c0.5 0 1 0.05 1.5 0.15C18.8 12.5 22.1 10 26 10c5.5 0 10 4.5 10 10 0 0.3 0 0.6-0.05 0.9C39.2 21.5 41 24.1 41 27c0 4.4-3.6 8-8 8H16z" fill="#556677" stroke="#334455" stroke-width="1.5"/>
+                    <polygon points="28,34 24,46 30,46 26,58 38,42 32,42 36,34" fill="#FFD93D"/>
+                    <g stroke="#5B9BD5" stroke-width="2" stroke-linecap="round">
+                        <line x1="18" y1="40" x2="15" y2="50"/>
+                        <line x1="42" y1="40" x2="39" y2="50"/>
+                    </g>
+                </svg>`
+            };
+            return svgs[type] || svgs['cloud'];
+        }
+
+        // Coordenadas de Sitges, Barcelona
+        const SITGES_LAT = 41.2393;
+        const SITGES_LON = 1.8101;
+
+        // Cargar datos del clima
+        async function loadWeather() {
+            const content = document.getElementById('weather-content');
+            
+            try {
+                const url = `https://api.open-meteo.com/v1/forecast?latitude=${SITGES_LAT}&longitude=${SITGES_LON}&hourly=temperature_2m,precipitation_probability,weathercode,windspeed_10m&current=temperature_2m,weathercode,windspeed_10m,relative_humidity_2m&timezone=Europe/Madrid&forecast_days=1`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const current = data.current;
+                const hourly = data.hourly;
+                
+                const currentWeather = weatherCodes[current.weathercode] || { desc: 'N/A', svg: 'cloud' };
+                
+                // Construir HTML
+                let html = `
+                    <div class="weather-current">
+                        <div class="weather-icon">${getWeatherSVG(currentWeather.svg, 80)}</div>
+                        <div class="temp">${Math.round(current.temperature_2m)}°</div>
+                        <div class="details">
+                            <p class="location">📍 Sitges, Barcelona</p>
+                            <p>${getWeatherSVG(currentWeather.svg, 20)} ${currentWeather.desc}</p>
+                            <p>💨 ${current.windspeed_10m} km/h | 💧 ${current.relative_humidity_2m}%</p>
+                        </div>
+                    </div>
+                    <div class="weather-hourly">
+                `;
+                
+                const now = new Date();
+                const currentHour = now.getHours();
+                
+                hourly.time.forEach((time, index) => {
+                    const hour = new Date(time).getHours();
+                    const isNow = hour === currentHour;
+                    const weather = weatherCodes[hourly.weathercode[index]] || { svg: 'cloud' };
+                    const rainProb = hourly.precipitation_probability[index];
+                    
+                    html += `
+                        <div class="hour-card ${isNow ? 'now' : ''}">
+                            <div class="time">${hour.toString().padStart(2, '0')}:00</div>
+                            <div class="icon">${getWeatherSVG(weather.svg, 32)}</div>
+                            <div class="temp">${Math.round(hourly.temperature_2m[index])}°</div>
+                            ${rainProb > 0 ? `<div class="rain">💧${rainProb}%</div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                html += `
+                    </div>
+                    <div class="weather-clock">
+                        <div class="clock-time" id="clock-time">--:--:--</div>
+                        <div class="clock-label">Hora actual</div>
+                    </div>
+                `;
+                content.innerHTML = html;
+                
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="loading" style="flex-direction: column; gap: 10px;">
+                        <span style="font-size: 2rem;">⚠️</span>
+                        <span style="color: #ff6b6b;">Error al cargar el clima</span>
+                        <button onclick="loadWeather()" style="background: #00d9ff; border: none; padding: 8px 16px; border-radius: 20px; cursor: pointer; color: #000;">Reintentar</button>
+                    </div>
+                `;
+                console.error('Error loading weather:', error);
+            }
+        }
+
+        // Cargar clima al iniciar
+        loadWeather();
+        
+        // Actualizar cada 15 minutos
+        setInterval(loadWeather, 15 * 60 * 1000);
+    </script>
+</body>
+</html>
