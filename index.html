@@ -509,6 +509,109 @@
             border: none;
         }
 
+        /* Panel Pomodoro */
+        .pomodoro-panel .panel-content {
+            padding: 20px;
+            height: 450px;
+        }
+
+        .pomodoro-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            height: 100%;
+        }
+
+        .pomodoro-mode {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: #888;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 99, 71, 0.3);
+            border-color: rgba(255, 99, 71, 0.5);
+            color: #ff6347;
+        }
+
+        .pomodoro-timer {
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: 700;
+            font-family: 'Rajdhani', sans-serif;
+            color: #ff6347;
+            letter-spacing: 4px;
+        }
+
+        .timer-session {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .pomodoro-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .control-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #ff6347, #ff4500);
+            border: none;
+            border-radius: 25px;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 99, 71, 0.4);
+        }
+
+        .pomodoro-stats {
+            display: flex;
+            gap: 40px;
+            margin-top: auto;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00d9ff;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.8rem;
+        }
+
         /* Loading state */
         .loading {
             display: flex;
@@ -678,6 +781,46 @@
                         allowfullscreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture">
                     </iframe>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Pomodoro -->
+        <div class="panel pomodoro-panel">
+            <div class="panel-header">
+                <span class="icon">🍅</span>
+                <h2>Pomodoro Timer</h2>
+                <span class="badge">Productividad</span>
+            </div>
+            <div class="panel-content">
+                <div class="pomodoro-container">
+                    <div class="pomodoro-mode">
+                        <button class="mode-btn active" onclick="setMode('work')">Trabajo</button>
+                        <button class="mode-btn" onclick="setMode('short')">Descanso corto</button>
+                        <button class="mode-btn" onclick="setMode('long')">Descanso largo</button>
+                    </div>
+                    
+                    <div class="pomodoro-timer">
+                        <div class="timer-display" id="timer-display">25:00</div>
+                        <div class="timer-session" id="timer-session">Sesión 1 de 4</div>
+                    </div>
+                    
+                    <div class="pomodoro-controls">
+                        <button class="control-btn" id="start-btn" onclick="startTimer()">▶️ Iniciar</button>
+                        <button class="control-btn" id="pause-btn" onclick="pauseTimer()" style="display:none;">⏸️ Pausar</button>
+                        <button class="control-btn" onclick="resetTimer()">🔄 Reiniciar</button>
+                    </div>
+                    
+                    <div class="pomodoro-stats">
+                        <div class="stat">
+                            <span class="stat-number" id="completed-sessions">0</span>
+                            <span class="stat-label">Completadas</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number" id="total-time">0m</span>
+                            <span class="stat-label">Tiempo total</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -934,6 +1077,142 @@
         
         // Actualizar cada 15 minutos
         setInterval(loadWeather, 15 * 60 * 1000);
+
+        // ============ POMODORO TIMER ============
+        let timerInterval = null;
+        let currentMode = 'work';
+        let timeLeft = 25 * 60;
+        let isRunning = false;
+        let completedSessions = 0;
+        let totalSeconds = 0;
+
+        const modes = {
+            work: { time: 25 * 60, label: 'Trabajo' },
+            short: { time: 5 * 60, label: 'Descanso corto' },
+            long: { time: 15 * 60, label: 'Descanso largo' }
+        };
+
+        function setMode(mode) {
+            currentMode = mode;
+            timeLeft = modes[mode].time;
+            isRunning = false;
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            updateButtons();
+            
+            // Actualizar botones de modo
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            updateButtons();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                totalSeconds++;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    isRunning = false;
+                    updateButtons();
+                    
+                    if (currentMode === 'work') {
+                        completedSessions++;
+                        document.getElementById('completed-sessions').textContent = completedSessions;
+                        document.getElementById('total-time').textContent = Math.floor(totalSeconds / 60) + 'm';
+                        
+                        // Sonido de notificación (opcional)
+                        playNotification();
+                        
+                        // Cambiar a descanso automáticamente
+                        if (completedSessions % 4 === 0) {
+                            setMode('long');
+                        } else {
+                            setMode('short');
+                        }
+                    } else {
+                        playNotification();
+                        setMode('work');
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            updateButtons();
+        }
+
+        function resetTimer() {
+            isRunning = false;
+            clearInterval(timerInterval);
+            timeLeft = modes[currentMode].time;
+            updateTimerDisplay();
+            updateButtons();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const session = Math.floor(completedSessions / 4) + 1;
+            document.getElementById('timer-session').textContent = `Sesión ${session} de 4`;
+        }
+
+        function updateButtons() {
+            const startBtn = document.getElementById('start-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            
+            if (isRunning) {
+                startBtn.style.display = 'none';
+                pauseBtn.style.display = 'inline-block';
+            } else {
+                startBtn.style.display = 'inline-block';
+                pauseBtn.style.display = 'none';
+            }
+        }
+
+        function playNotification() {
+            // Notificación del navegador
+            if (Notification.permission === 'granted') {
+                new Notification('Pomodoro', {
+                    body: currentMode === 'work' ? '¡Tiempo de descanso!' : '¡De vuelta al trabajo!',
+                    icon: '🍅'
+                });
+            }
+            
+            // Sonido beep simple
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Solicitar permiso para notificaciones
+        if (Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+
+        // Inicializar display
+        updateTimerDisplay();
     </script>
 </body>
 </html>
