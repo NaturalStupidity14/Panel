@@ -75,6 +75,28 @@
             gap: 10px;
         }
 
+        .panel.dragging {
+            opacity: 0.5;
+            transform: scale(0.95);
+        }
+
+        .panel.drag-over {
+            border: 2px dashed #00d9ff;
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .panel-header .drag-handle {
+            cursor: grab;
+            color: #666;
+            font-size: 1.2rem;
+            padding: 0 5px;
+            user-select: none;
+        }
+
+        .panel-header .drag-handle:active {
+            cursor: grabbing;
+        }
+
         .panel-header .icon {
             font-size: 1.5rem;
         }
@@ -705,10 +727,11 @@
         <p id="current-date"></p>
     </header>
 
-    <div class="dashboard-grid">
+    <div class="dashboard-grid" id="dashboard-grid">
         <!-- Panel del Clima -->
-        <div class="panel weather-panel">
+        <div class="panel weather-panel" draggable="true">
             <div class="panel-header">
+                <span class="drag-handle">⋮⋮</span>
                 <span class="icon">🌤️</span>
                 <h2>Clima en Sitges, Barcelona</h2>
                 <span class="badge">En vivo</span>
@@ -721,8 +744,9 @@
         </div>
 
         <!-- Panel de WuWa Leaks -->
-        <div class="panel twitter-panel">
+        <div class="panel twitter-panel" draggable="true">
             <div class="panel-header">
+                <span class="drag-handle">⋮⋮</span>
                 <span class="icon">🌊</span>
                 <h2>WuWa Leaks & News</h2>
                 <span class="badge">En vivo</span>
@@ -802,8 +826,9 @@
         </div>
 
         <!-- Panel Pomodoro -->
-        <div class="panel pomodoro-panel">
+        <div class="panel pomodoro-panel" draggable="true">
             <div class="panel-header">
+                <span class="drag-handle">⋮⋮</span>
                 <span class="icon">🍅</span>
                 <h2>Pomodoro Timer</h2>
                 <span class="badge">Productividad</span>
@@ -857,8 +882,9 @@
         </div>
 
         <!-- Panel YouTube Video 2 -->
-        <div class="panel youtube-panel">
+        <div class="panel youtube-panel" draggable="true">
             <div class="panel-header">
+                <span class="drag-handle">⋮⋮</span>
                 <span class="icon">🎬</span>
                 <h2>Chill Music</h2>
                 <span class="badge">Video</span>
@@ -1138,6 +1164,73 @@
         
         // Actualizar cada 15 minutos
         setInterval(loadWeather, 15 * 60 * 1000);
+
+        // ============ DRAG & DROP DE PANELES ============
+        const grid = document.getElementById('dashboard-grid');
+        let draggedPanel = null;
+
+        function saveOrder() {
+            const order = [...grid.querySelectorAll('.panel')].map(p => p.className);
+            localStorage.setItem('panel-order', JSON.stringify(order));
+        }
+
+        function loadOrder() {
+            const saved = localStorage.getItem('panel-order');
+            if (!saved) return;
+            try {
+                const order = JSON.parse(saved);
+                const panels = [...grid.querySelectorAll('.panel')];
+                order.forEach(cls => {
+                    const panel = panels.find(p => p.className === cls);
+                    if (panel) grid.appendChild(panel);
+                });
+            } catch (e) {
+                localStorage.removeItem('panel-order');
+            }
+        }
+
+        grid.querySelectorAll('.panel').forEach(panel => {
+            panel.addEventListener('dragstart', (e) => {
+                draggedPanel = panel;
+                panel.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+            });
+
+            panel.addEventListener('dragend', () => {
+                panel.classList.remove('dragging');
+                grid.querySelectorAll('.panel').forEach(p => p.classList.remove('drag-over'));
+                draggedPanel = null;
+                saveOrder();
+            });
+
+            panel.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                if (panel !== draggedPanel) {
+                    panel.classList.add('drag-over');
+                }
+            });
+
+            panel.addEventListener('dragleave', () => {
+                panel.classList.remove('drag-over');
+            });
+
+            panel.addEventListener('drop', (e) => {
+                e.preventDefault();
+                panel.classList.remove('drag-over');
+                if (draggedPanel && draggedPanel !== panel) {
+                    const rect = panel.getBoundingClientRect();
+                    const midpoint = rect.left + rect.width / 2;
+                    if (e.clientX < midpoint) {
+                        grid.insertBefore(draggedPanel, panel);
+                    } else {
+                        grid.insertBefore(draggedPanel, panel.nextSibling);
+                    }
+                }
+            });
+        });
+
+        // Restaurar orden guardado al cargar
+        loadOrder();
 
         // ============ POMODORO TIMER ============
         let timerInterval = null;
