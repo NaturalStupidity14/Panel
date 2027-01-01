@@ -1094,6 +1094,17 @@
                     </div>
                 `;
                 content.innerHTML = html;
+
+                // Centrar la hora actual en el slider
+                const hourlyContainer = content.querySelector('.weather-hourly');
+                const nowCard = hourlyContainer.querySelector('.hour-card.now');
+                if (nowCard) {
+                    const containerWidth = hourlyContainer.offsetWidth;
+                    const cardLeft = nowCard.offsetLeft;
+                    const cardWidth = nowCard.offsetWidth;
+                    const scrollPosition = cardLeft - (containerWidth / 2) + (cardWidth / 2);
+                    hourlyContainer.scrollTo({ left: scrollPosition, behavior: 'smooth' });
+                }
                 
             } catch (error) {
                 content.innerHTML = `
